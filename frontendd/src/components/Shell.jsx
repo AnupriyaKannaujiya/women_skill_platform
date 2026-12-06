@@ -2,6 +2,7 @@ import { NavLink, Navigate, Outlet, useLocation } from "react-router-dom";
 import Header from "./Header";
 import Footer from "./Footer";
 import SosButton from "./SosButton";
+import VisitTracker from "./VisitTracker";
 import { useAuth } from "../context/AuthContext";
 import { homeFor } from "../lib/format";
 
@@ -58,6 +59,7 @@ function SideNav() {
       { to: "/admin/bookings", label: "Bookings" },
       { to: "/admin/reviews", label: "Reviews" },
       { to: "/admin/sos", label: "🚨 SOS alerts" },
+      { to: "/admin/visits", label: "📡 Live visits" },
       { to: "/admin/reports", label: "Customer reports" },
       { to: "/admin/verifications", label: "Verifications" },
       { to: "/admin/messages", label: "Messages" },
@@ -112,7 +114,12 @@ export function Frame() {
             <Outlet />
           </div>
         </div>
-        {user.role === "provider" ? <SosButton /> : null}
+        {user.role === "provider" ? (
+          <>
+            <VisitTracker />
+            <SosButton />
+          </>
+        ) : null}
       </div>
     );
   }
@@ -125,7 +132,12 @@ export function Frame() {
       </main>
       {bare ? null : <Footer />}
       {/* Providers keep the SOS button on every page, not only in their panel. */}
-      {token && user?.role === "provider" && !bare ? <SosButton /> : null}
+      {token && user?.role === "provider" && !bare ? (
+        <>
+          <VisitTracker />
+          <SosButton />
+        </>
+      ) : null}
     </div>
   );
 }

@@ -98,6 +98,15 @@ same rules, so two customers cannot take the same slot.
   one-tap Call / WhatsApp / SMS links on her phone) and providers who opted in and are based
   within 5 km. The dialog also offers a direct 112 call. She or an admin closes the alert, and
   everyone is told she is safe. Admins see live alerts under **Admin → SOS alerts**.
+- **Live location during home visits.** From "I've arrived" until "I've left safely" her phone
+  sends its location every minute (only while the app is open; never outside a visit). A
+  "Live location on" bar shows on every page with a **Share trip** button: a read-only link
+  (`/trip/<token>`) for family with a map, her trail, SOS / overdue / "no signal for 15 min"
+  warnings, and copy / WhatsApp / SMS / email-my-contacts options. With the Safety setting on
+  (default), her emergency contacts are emailed the link at check-in. The link shows "left
+  safely" for 2 hours after check-out, then stops working (or 6 hours after the planned end).
+  Admins see everyone on a visit on one map under **Admin → Live visits**, and each trail.
+  Location points are deleted automatically after 30 days. Maps use OpenStreetMap (Leaflet).
 - Automatic SMS/WhatsApp delivery needs a paid gateway (e.g. MSG91, WhatsApp Cloud API) and is
   not wired in; email and in-app alerts work today.
 
@@ -198,7 +207,7 @@ pending ──accept──► accepted ──complete (after booking date)──
 | Contact | `POST /api/contact` |
 | Provider settings | `GET/PUT /api/providers/settings` (provider); `GET /api/providers/:id/availability`, `POST /api/providers/:id/quote` (public) |
 | Customer feedback | `POST /api/customer-feedback/ratings`, `GET /api/customer-feedback/ratings/mine`, `POST /api/customer-feedback/reports`, `GET /api/customer-feedback/reports/mine`, `GET/POST/DELETE /api/customer-feedback/blocked[/:id]` (provider); `GET /api/admin/reports`, `PUT /api/admin/reports/:id` (admin) |
-| Safety | `POST /api/sos`, `GET /api/sos/mine`, `PUT /api/sos/:id/resolve`, `GET /api/sos/admin`; `PUT /api/bookings/:id/check-in`, `PUT /api/bookings/:id/check-out` |
+| Safety | `POST /api/sos`, `GET /api/sos/mine`, `PUT /api/sos/:id/resolve`, `GET /api/sos/admin`; `PUT /api/bookings/:id/check-in`, `PUT /api/bookings/:id/check-out`, `POST /api/bookings/:id/location`, `GET /api/bookings/provider/active-visit`, `POST /api/bookings/:id/share-trip`, `GET /api/bookings/:id/trail` (provider/admin), `GET /api/trip/:token` (public), `GET /api/admin/live-visits` |
 | Notifications | `GET /api/notifications`, `GET /api/notifications/unread-count`, `PUT /api/notifications/:id/read`, `PUT /api/notifications/read-all` |
 | Verification | `GET /api/verification/me`, `POST /api/verification` (provider); `GET /api/admin/verifications`, `GET /api/admin/verifications/:id/document`, `PUT /api/admin/verifications/:id` (admin) |
 | Admin | `/api/admin/dashboard`, `/users`, `/bookings`, `/reviews`, `/messages`, `/verifications` |

@@ -1,4 +1,5 @@
 const express = require("express");
+const { getActiveVisit, postLocation, shareTrip, getTrail } = require("../controllers/visitTrackingController");
 const { body } = require("express-validator");
 const validate = require("../middleware/validationMiddleware");
 const router = express.Router();
@@ -80,6 +81,12 @@ router.put("/:id/cancel", authMiddleware, roleMiddleware("customer"), cancelBook
 router.put("/:id/check-in", authMiddleware, roleMiddleware("provider"), checkIn);
 
 router.put("/:id/check-out", authMiddleware, roleMiddleware("provider"), checkOut);
+
+// Live location during a home visit, and the trip link for family.
+router.get("/provider/active-visit", authMiddleware, roleMiddleware("provider"), getActiveVisit);
+router.post("/:id/location", authMiddleware, roleMiddleware("provider"), postLocation);
+router.post("/:id/share-trip", authMiddleware, roleMiddleware("provider"), shareTrip);
+router.get("/:id/trail", authMiddleware, roleMiddleware("provider", "admin"), getTrail);
 
 // Moving a booking to another time: either side proposes, the other side answers.
 const bothSides = [authMiddleware, roleMiddleware("customer", "provider")];

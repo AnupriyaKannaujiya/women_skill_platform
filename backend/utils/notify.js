@@ -63,4 +63,4 @@ const notify = async ({ to, type, title, body, link, booking, email = true, forc
   }
 };
 
-module.exports = { notify, formatWhen, firstName, rupees };
+module.exports = { notify, formatWhen, firstName, rupees, clientUrl };

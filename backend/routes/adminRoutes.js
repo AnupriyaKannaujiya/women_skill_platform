@@ -22,7 +22,11 @@ const {
 } = require("../controllers/verificationController");
 const { listReports, resolveReport } = require("../controllers/customerFeedbackController");
 
+const { getLiveVisits } = require("../controllers/visitTrackingController");
+
 const router = express.Router();
+
+router.get("/live-visits", authMiddleware, adminMiddleware, getLiveVisits);
 
 router.get("/users", authMiddleware, adminMiddleware, getAllUsers);
 

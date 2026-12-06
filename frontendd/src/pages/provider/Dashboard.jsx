@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import api from "../../lib/api";
+import { getLocation } from "../../lib/geo";
 import { useToast } from "../../context/ToastContext";
 import { ConfirmModal, Empty, Loading, Modal, StatusBadge } from "../../components/ui";
 import BookingDetails from "../../components/BookingDetails";
@@ -92,9 +93,17 @@ function ProviderDashboard() {
 
   const checkInOut = async (id, action) => {
     setBusy(id + action);
+    // Her location at arrival/leaving starts and ends the live trail; never block on it.
+    let location = null;
     try {
-      const response = await api.put(`/bookings/${id}/${action}`);
+      location = await getLocation({ timeout: 8000 });
+    } catch (err) {
+      if (action === "check-in") toast(`${err.message} Live location will start once it is allowed.`, "error");
+    }
+    try {
+      const response = await api.put(`/bookings/${id}/${action}`, { location });
       toast(response.data.message, "ok");
+      window.dispatchEvent(new Event("visit-changed"));
       await load();
     } catch (err) {
       toast(getError(err), "error");
@@ -253,6 +262,9 @@ function ProviderDashboard() {
                     <button className="btn btn-line btn-sm" type="button" disabled={Boolean(busy)} onClick={() => checkInOut(booking._id, "check-in")}>
                       📍 I've arrived
                     </button>
+                  ) : null}
+                  {!booking.checkInAt ? (
+                    <span className="help">Your live location is shared with the team (and family, if you choose) from arrival until you leave.</span>
                   ) : !booking.checkOutAt ? (
                     <button className="btn btn-sage btn-sm" type="button" disabled={Boolean(busy)} onClick={() => checkInOut(booking._id, "check-out")}>
                       ✅ I've left safely

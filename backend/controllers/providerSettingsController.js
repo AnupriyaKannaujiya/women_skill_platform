@@ -7,7 +7,7 @@ const { localParts, toMinutes, isDateKey } = require("../utils/time");
 
 const SETTINGS_FIELDS =
   "serviceModes providerAddress baseLocation travel packages overtimeRate workingHours " +
-  "blockedDates requireVerifiedCustomers emergencyContacts sosNearbyAlerts price";
+  "blockedDates requireVerifiedCustomers emergencyContacts sosNearbyAlerts shareTripWithContacts price";
 
 const settingsView = (user) => ({
   serviceModes: {
@@ -29,6 +29,7 @@ const settingsView = (user) => ({
   requireVerifiedCustomers: Boolean(user.requireVerifiedCustomers),
   emergencyContacts: user.emergencyContacts || [],
   sosNearbyAlerts: user.sosNearbyAlerts !== false,
+  shareTripWithContacts: user.shareTripWithContacts !== false,
 });
 
 const num = (value) => (value === "" || value === null || value === undefined ? undefined : Number(value));
@@ -161,6 +162,7 @@ const updateSettings = async (req, res) => {
     }
 
     if (body.sosNearbyAlerts !== undefined) user.sosNearbyAlerts = Boolean(body.sosNearbyAlerts);
+    if (body.shareTripWithContacts !== undefined) user.shareTripWithContacts = Boolean(body.shareTripWithContacts);
 
     await user.save();
     res.status(200).json({ success: true, message: "Settings saved", settings: settingsView(user) });

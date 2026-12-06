@@ -192,6 +192,9 @@ const userSchema = new mongoose.Schema(
     // Safety: receive SOS alerts from providers near her base location.
     sosNearbyAlerts: { type: Boolean, default: true },
 
+    // Safety: email the live trip link to her emergency contacts when she checks in.
+    shareTripWithContacts: { type: Boolean, default: true },
+
     // Booking and account emails (in-app notifications are always on).
     emailNotifications: {
       type: Boolean,

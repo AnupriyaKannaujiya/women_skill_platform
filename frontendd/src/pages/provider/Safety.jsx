@@ -14,6 +14,7 @@ function SafetyForm({ initial, save, saving }) {
   const [contacts, setContacts] = useState(initial.emergencyContacts.length ? initial.emergencyContacts : [{ ...blankContact }]);
   const [nearby, setNearby] = useState(initial.sosNearbyAlerts);
   const [verifiedOnly, setVerifiedOnly] = useState(initial.requireVerifiedCustomers);
+  const [shareTrip, setShareTrip] = useState(initial.shareTripWithContacts !== false);
   const [error, setError] = useState("");
 
   const setContact = (index, key, value) =>
@@ -26,6 +27,7 @@ function SafetyForm({ initial, save, saving }) {
       emergencyContacts: contacts.filter((item) => item.name || item.phone || item.email),
       sosNearbyAlerts: nearby,
       requireVerifiedCustomers: verifiedOnly,
+      shareTripWithContacts: shareTrip,
     });
     if (result.ok) toast("Safety settings saved.", "ok");
     else setError(result.message);
@@ -48,6 +50,15 @@ function SafetyForm({ initial, save, saving }) {
             <button className="icon-btn" type="button" aria-label="Remove contact" onClick={() => setContacts((list) => list.filter((_, i) => i !== index))}>×</button>
           </div>
         ))}
+        <label className="check-field" style={{ marginTop: 12 }}>
+          <input type="checkbox" checked={shareTrip} onChange={(e) => setShareTrip(e.target.checked)} />
+          <span>When I tap “I've arrived”, email my contacts a live-location link for that visit</span>
+        </label>
+        <p className="help" style={{ marginTop: -6, marginBottom: 12 }}>
+          From arrival until “I've left safely”, your phone shares your location every minute with the Women Skill team.
+          Family can follow it with the trip link (you can also send it on WhatsApp). Location is never tracked outside a
+          visit and is deleted after 30 days.
+        </p>
         <button className="btn btn-ghost btn-sm" type="button" disabled={contacts.length >= 3} onClick={() => setContacts((list) => [...list, { ...blankContact }])}>
           + Add contact
         </button>

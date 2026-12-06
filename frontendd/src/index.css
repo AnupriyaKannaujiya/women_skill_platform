@@ -520,3 +520,24 @@ th { font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; colo
 /* ---------- Reschedule ---------- */
 .reschedule-note { margin: 8px 0; background: #eef4fb; border-color: #c9dbef; color: #1f3d5c; }
 .reschedule-note > .btn { margin-left: 8px; }
+
+/* Live location during home visits */
+.trail-map { position: relative; z-index: 0; width: 100%; border-radius: 16px; border: 1px solid var(--line); overflow: hidden; background: var(--sand); }
+.visit-pill {
+  position: fixed; left: 16px; bottom: 18px; z-index: 45; display: flex; align-items: center; gap: 10px;
+  max-width: min(560px, calc(100vw - 112px)); padding: 8px 10px 8px 14px; border-radius: 999px;
+  background: var(--paper); border: 1px solid #b9dcc9; box-shadow: var(--shadow); font-size: 0.88rem;
+}
+.visit-pill-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.visit-pill-error { border-color: #f0b4b4; background: #fff5f5; }
+.visit-pill-error .visit-pill-text { white-space: normal; }
+.visit-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--sage); box-shadow: 0 0 0 0 rgba(45,106,79,0.5); animation: visit-pulse 2s infinite; }
+.visit-pill-error .visit-dot { background: var(--danger); animation: none; }
+@keyframes visit-pulse { 70% { box-shadow: 0 0 0 10px rgba(45,106,79,0); } 100% { box-shadow: 0 0 0 0 rgba(45,106,79,0); } }
+@media (prefers-reduced-motion: reduce) { .visit-dot { animation: none; } }
+.visit-row.selected { border-color: var(--clay); }
+.btn.disabled { opacity: 0.5; pointer-events: none; }
+@media (max-width: 640px) {
+  .visit-pill { left: 10px; right: 90px; bottom: 22px; border-radius: 16px; }
+  .visit-pill-text { white-space: normal; }
+}

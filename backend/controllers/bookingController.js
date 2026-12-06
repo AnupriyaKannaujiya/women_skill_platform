@@ -8,6 +8,7 @@ const { notify, formatWhen, rupees } = require("../utils/notify");
 const { quote, isLocation } = require("../utils/pricing");
 const { checkSlot } = require("../utils/availability");
 const { safetySummaries } = require("../utils/customerSafety");
+const { readPoint, recordPoint, ensureTripShare, emailTripToContacts } = require("./visitTrackingController");
 
 const HOUR_MS = 60 * 60 * 1000;
 // She can check in from an hour before the start time.
@@ -509,10 +510,12 @@ const checkInOut = (kind) => async (req, res) => {
       "customer",
       "name",
     );
+    const point = readPoint(req.body?.location);
     if (!booking) return res.status(404).json({ success: false, message: "Booking not found" });
     if (booking.status !== "accepted") {
       return res.status(400).json({ success: false, message: "Only accepted bookings can be checked in or out" });
     }
+    let tripUrl = null;
 
     if (kind === "in") {
       if (booking.checkInAt) return res.status(400).json({ success: false, message: "You already checked in" });
@@ -520,17 +523,36 @@ const checkInOut = (kind) => async (req, res) => {
         return res.status(400).json({ success: false, message: "You can check in from 1 hour before the start time" });
       }
       booking.checkInAt = new Date();
+      // The trip link family can follow while she is there.
+      tripUrl = ensureTripShare(booking);
     } else {
       if (!booking.checkInAt) return res.status(400).json({ success: false, message: "Check in first" });
       if (booking.checkOutAt) return res.status(400).json({ success: false, message: "You already checked out" });
       booking.checkOutAt = new Date();
+      // Keep the link open a little longer so family sees "left safely".
+      if (booking.tripShare?.token) ensureTripShare(booking);
+    }
+    // A point at check-in/out is recorded even if one was sent seconds ago.
+    if (point) {
+      booking.lastLocation = undefined;
+      await recordPoint(booking, point);
     }
     await booking.save();
 
+    let emailed = 0;
+    if (kind === "in" && tripUrl) {
+      const provider = await User.findById(req.user._id).select("name emergencyContacts shareTripWithContacts");
+      if (provider && provider.shareTripWithContacts !== false) emailed = emailTripToContacts(provider, booking, tripUrl);
+    }
+
     res.status(200).json({
       success: true,
-      message: kind === "in" ? "Checked in. Stay safe — the SOS button is always on your screen." : "Checked out. Glad you're safe!",
+      message:
+        kind === "in"
+          ? `Checked in. Your live location is now shared with the Women Skill team${emailed ? ` and ${emailed} emergency contact${emailed === 1 ? "" : "s"}` : ""} until you check out.`
+          : "Checked out. Location sharing has stopped. Glad you're safe!",
       booking,
+      tripUrl,
     });
   } catch (error) {
     handleError(res, error);

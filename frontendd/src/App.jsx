@@ -1,5 +1,7 @@
+import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { Frame } from "./components/Shell";
+import { Loading } from "./components/ui";
 import Home from "./pages/Home";
 import Providers from "./pages/Providers";
 import ProviderDetails from "./pages/ProviderDetails";
@@ -28,6 +30,8 @@ import ProviderAvailability from "./pages/provider/Availability";
 import ProviderSafety from "./pages/provider/Safety";
 import AdminSos from "./pages/admin/Sos";
 import AdminReports from "./pages/admin/Reports";
+const AdminVisits = lazy(() => import("./pages/admin/Visits"));
+const Trip = lazy(() => import("./pages/Trip"));
 
 function App() {
   return (
@@ -42,6 +46,7 @@ function App() {
         <Route path="/register" element={<Register />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password/:token" element={<ResetPassword />} />
+        <Route path="/trip/:token" element={<Suspense fallback={<Loading label="Loading trip" />}><Trip /></Suspense>} />
 
         <Route path="/customer/dashboard" element={<CustomerDashboard />} />
         <Route path="/booking/:id" element={<Booking />} />
@@ -58,6 +63,7 @@ function App() {
         <Route path="/admin" element={<AdminDashboard />} />
         <Route path="/admin/dashboard" element={<Navigate to="/admin" replace />} />
         <Route path="/admin/bookings" element={<AdminBookings />} />
+        <Route path="/admin/visits" element={<Suspense fallback={<Loading label="Loading map" />}><AdminVisits /></Suspense>} />
         <Route path="/admin/reviews" element={<AdminReviews />} />
         <Route path="/admin/messages" element={<AdminMessages />} />
         <Route path="/admin/verifications" element={<AdminVerifications />} />

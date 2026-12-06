@@ -77,6 +77,11 @@ const bookingSchema = new mongoose.Schema(
     checkOutAt: Date,
     safetyAlertAt: Date,
 
+    // Live location during a home visit (latest point; the trail is in LocationPing).
+    lastLocation: { lat: Number, lng: Number, accuracy: Number, at: Date },
+    // Read-only "trip" link she can send to family while she is on the visit.
+    tripShare: { token: String, expiresAt: Date },
+
     // The open (or last) request to move this booking to another time.
     reschedule: {
       proposedBy: { type: String, enum: ["customer", "provider"] },
@@ -148,5 +153,7 @@ bookingSchema.index({ customer: 1, provider: 1, status: 1 });
 bookingSchema.index({ provider: 1, createdAt: -1 });
 // Used by the job that expires unanswered requests.
 bookingSchema.index({ status: 1, bookingDate: 1 });
+bookingSchema.index({ "tripShare.token": 1 }, { unique: true, sparse: true });
+bookingSchema.index({ checkInAt: 1, checkOutAt: 1 });
 
 module.exports = mongoose.model("Booking", bookingSchema);
